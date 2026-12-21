@@ -12,7 +12,7 @@ description: "Movement, Timing and Repeatability. Six worked examples with data,
 cover-image: "images/cover.png"
 ---
 
-# Welcome! {#sec-index .unnumbered}
+# Gait Analysis in R {#sec-index .unnumbered}
 
 <!-- page-provenance:start -->
 ::: {.page-provenance}
@@ -20,9 +20,7 @@ cover-image: "images/cover.png"
 :::
 <!-- page-provenance:end -->
 
-<a href="https://cttir.github.io/gait-analysis-in-r/"><img src="images/cover.png" width="250" align="right" alt="Gait Analysis in R cover" class="cover" /></a> Welcome to **Gait Analysis in R**.
-
-Two recordings of the same step differed by 40 ms. Whether this difference is attributable to the movement, the clocks or the definition of initial contact cannot be established from the two event times alone.
+<a href="https://cttir.github.io/gait-analysis-in-r/sec-resources.html" aria-label="Browse tutorials for Gait Analysis in R"><img src="images/cover-web.png" width="188" align="right" alt="Gait Analysis in R cover" class="cover" /></a> Two recordings of the same step differed by 40 ms. Whether this difference is attributable to the movement, the clocks or the definition of initial contact cannot be established from the two event times alone.
 
 The first part examines synchronisation, the attribution of events to either side and the duration of a complete stride. The second part considers the interpretation of normalised trajectories, agreement between two measurements and the effect of selecting frames for display. The original times are retained throughout.
 

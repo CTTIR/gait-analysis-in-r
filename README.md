@@ -1,14 +1,16 @@
 # Gait Analysis in R
 
-Movement, Timing and Repeatability
+<p align="center">
+  <a href="https://cttir.github.io/gait-analysis-in-r/"><img src="images/cover-web.png" alt="Gait Analysis in R cover" width="184"></a>
+</p>
 
-<a href="https://cttir.github.io/gait-analysis-in-r/"><img src="images/cover.png" align="right" width="225" alt="Gait Analysis in R cover"></a>
+*Movement, Timing and Repeatability*
+
+[Read online](https://cttir.github.io/gait-analysis-in-r/) · [PDF](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.pdf) · [EPUB](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.epub) · [All CTTIR books](https://cttir.github.io/website/books/)
 
 Two recordings of the same step differed by 40 ms. Whether this difference is attributable to the movement, the clocks or the definition of initial contact cannot be established from the two event times alone.
 
 The first part examines synchronisation, the attribution of events to either side and the duration of a complete stride. The second part considers the interpretation of normalised trajectories, agreement between two measurements and the effect of selecting frames for display. The original times are retained throughout.
-
-[Read the book](https://cttir.github.io/gait-analysis-in-r/) · [PDF](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.pdf) · [EPUB](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.epub)
 
 ## Chapters
 
