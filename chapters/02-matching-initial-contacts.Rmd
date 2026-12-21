@@ -1,0 +1,85 @@
+# Matching initial contacts {#sec-ch-02-matching-initial-contacts}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+Five left initial contacts were identified independently in the same recording. Their absolute deviations from the reference times ranged from 10 to 90 ms. At a tolerance of 30 ms, two pairs met the criterion. Increasing the tolerance to 50 ms resulted in three pairs. No observed event had been added or removed.
+
+An event exactly at the limit was counted as a match. To avoid numerical ambiguity in the example, differences are expressed in whole milliseconds. In the original recordings the event times should be retained at their available resolution. A decision to round to a frame prior to matching may alter the number of accepted pairs.
+
+The order of the events and the correspondence of the two sequences were known. When events are missing, two candidate events can fall within the same interval. A description of the matching algorithm should indicate how such ties are resolved and how repeated use of the same reference event is precluded.
+
+## Calculation in R {#sec-ch-02-matching-initial-contacts-calculation}
+
+```r
+ref <- 1000*(1:5)
+camera <- ref+c(-10,30,-40,70,90)
+tol <- c(15,30,50,70,100)
+matches <- vapply(tol,function(t) sum(abs(camera-ref)<=t),integer(1))
+out <- data.frame(ToleranceMS=tol, Paired=matches, Missed=5-matches)
+stopifnot(all(matches==1:5))
+print(out)
+```
+
+| ToleranceMS | Paired | Missed |
+| ---: | ---: | ---: |
+| 15 | 1 | 4 |
+| 30 | 2 | 3 |
+| 50 | 3 | 2 |
+| 70 | 4 | 1 |
+| 100 | 5 | 0 |
+
+```{=html}
+<div class="measurement" data-lab="2" data-section="D2"></div>
+```
+
+## Varying the permissible deviation {#sec-ch-02-matching-initial-contacts-comparison}
+
+In the gaitR example 19 events were available for comparison. At a tolerance of 15 ms only two pairs were identified. Seventeen reference events remained unmatched and 17 additional events were recorded. At 100 ms all 19 events had a corresponding reference event. Inspection of signed deviations among the pairs retained at the smallest tolerance would considerably underestimate the range of the original deviations.
+
+```{=html}
+<p class="lab-links"><a href="labs/2/calculation.R" download>Calculation in R</a> · <a href="labs/2/example.R" download>Complete R script</a> · <a href="labs/2/observations.csv" download>Data</a> · <a href="labs/2/comparison.csv" download>Results</a> · <a href="labs/2/comparison.png" download>Figure</a></p>
+```
+
+```r
+set.seed(4178)
+tr <- gaitR::gait_detect_events(gaitR::gait_simulate(n_strides = 5))
+ref <- tr$events
+ref$source <- "file"
+ref$time <- ref$time + seq(.01, .09, length.out = nrow(ref))
+tr$events <- rbind(tr$events, ref)
+dat <- tr$events[c("side", "type", "time", "source")]
+tab <- purrr::map_dfr(c(.015, .03, .05, .07, .10), function(t) {
+  m <- gaitR::gait_compare_events(tr, tolerance = t)
+  s <- attr(m, "summary")
+  data.frame(Milliseconds = t * 1000, Total = sum(s$n), Pairs = sum(s$n_matched),
+             Missed = sum(s$n_missed), Extra = nrow(attr(m, "extra")))
+})
+stopifnot(all(tab$Pairs + tab$Missed == tab$Total))
+print(tab, row.names = FALSE)
+```
+
+| Milliseconds | Total | Pairs | Missed | Extra |
+| --- | ---: | ---: | ---: | ---: |
+| 15 | 19 | 2 | 17 | 17 |
+| 30 | 19 | 5 | 14 | 14 |
+| 50 | 19 | 10 | 9 | 9 |
+| 70 | 19 | 14 | 5 | 5 |
+| 100 | 19 | 19 | 0 | 0 |
+
+![Varying the permissible deviation. The rows correspond to the preceding comparison table.](images/2.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/2/example.R) includes the data preparation and plotting commands. See also [Test the tolerance window for matching motion events · gaitR](https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-compare-events.html).
+
+## Exercise {#sec-ch-02-matching-initial-contacts-exercise}
+
+**What does the mean signed deviation describe?**
+
+The sum of the five signed discrepancies amounts to 140 ms. The average is 28 ms, whereas the mean of the absolute deviations amounts to 48 ms. After selection of the two pairs within 30 ms, the corresponding signed average is 10 ms. Always indicate whether the stated deviation applies to the complete sequence or to the events retained after matching.
+
+## For reviewers {#sec-ch-02-matching-initial-contacts-review}
+
+Report the total numbers of detected and reference events, together with the numbers matched, missing and additional for each side. Was the permissible deviation specified prior to comparison and was it compatible with the sampling frequency?

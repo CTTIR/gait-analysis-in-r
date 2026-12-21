@@ -1,0 +1,117 @@
+# Step and stride duration {#sec-ch-03-step-and-stride-duration}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+Five consecutive contacts were recorded on the left side. Four complete left strides could therefore be evaluated. For each of these strides a right contact was available between the two successive left contacts. The interval from left to right was attributed to the right step. Reversing this convention would reverse the direction of a side difference.
+
+The duration of each stride can be reconstructed by summing the durations of its two constituent steps. This identity provides a check on the assignment of events to a cycle. The first and last partial cycles of a recording require particular attention. Including an initial partial interval as a complete step can appreciably alter the mean in a short recording.
+
+The successive stride durations describe variation within a single walk. Several walks from one individual remain observations on that individual. Before calculating a group mean, specify whether each stride, each walk or each individual is to contribute equal weight.
+
+## Calculation in R {#sec-ch-03-step-and-stride-duration-calculation}
+
+```r
+left <- c(0,1.04,2.14,3.14,4.22)
+right <- c(.50,1.58,2.62,3.70)
+r <- right-head(left,-1)
+l <- tail(left,-1)-right
+out <- data.frame(Cycle=1:4, Right=r, Left=l, Stride=diff(left))
+stopifnot(all(r>0),all(l>0),max(abs(r+l-diff(left)))<1e-10)
+print(out)
+```
+
+| Cycle | Right | Left | Stride |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.5 | 0.54 | 1.04 |
+| 2 | 0.54 | 0.56 | 1.1 |
+| 3 | 0.48 | 0.52 | 1 |
+| 4 | 0.56 | 0.52 | 1.08 |
+
+```{=html}
+<div class="measurement" data-lab="3" data-section="D3"></div>
+```
+
+## Extracting cycles from a recording {#sec-ch-03-step-and-stride-duration-comparison}
+
+A simulated walk was segmented using the detected events. In the resulting object each of the three coordinate planes contained 9,918 entries. This count includes observations at different times and marker positions. To identify the number of complete cycles, return to the sequence of events on a given side and inspect the first and last accepted contacts.
+
+```{=html}
+<p class="lab-links"><a href="labs/3/calculation.R" download>Calculation in R</a> · <a href="labs/3/example.R" download>Complete R script</a> · <a href="labs/3/observations.csv" download>Data</a> · <a href="labs/3/comparison.csv" download>Results</a> · <a href="labs/3/comparison.png" download>Figure</a></p>
+```
+
+```r
+library(gaitR)
+set.seed(2026)
+tr <- gait_detect_events(gait_simulate(n_strides = 5))
+result <- gait_cycles(tr)
+
+# Keep a numeric extract of the result for the comparison.
+field <- result$points
+dims <- dim(field)
+last <- dims[length(dims)]
+z <- matrix(as.numeric(field), ncol = last)
+pick <- unique(round(seq(1, last, length.out = min(12, last))))
+z <- z[, pick, drop = FALSE]
+z[!is.finite(z)] <- NA_real_
+good <- colSums(!is.na(z)) > 0
+z <- z[, good, drop = FALSE]
+pick <- pick[good]
+dat <- data.frame(Index = rep(seq_len(nrow(z)), length(pick)),
+                  Plane = rep(pick, each = nrow(z)), Value = as.vector(z))
+tab <- data.frame(Plane = pick, Count = colSums(!is.na(z)),
+                  Mean = matrixStats::colMeans2(z, na.rm = TRUE),
+                  Median = matrixStats::colMedians(z, na.rm = TRUE),
+                  Peak = matrixStats::colMaxs(z, na.rm = TRUE))
+stopifnot(isTRUE(all.equal(tab$Mean, unname(colMeans(z, na.rm = TRUE)))))
+
+# Explore each position before reducing the data to one number per plane.
+# cap the number of row positions used in the display only
+x_count <- nrow(z)
+show_rows <- unique(round(seq(1, x_count, length.out = min(180L, x_count))))
+tiles <- dat[dat$Index %in% show_rows, ]
+tiles$Position <- match(tiles$Index, show_rows)
+tiles$Band <- match(tiles$Plane, pick)
+summary_map <- ggplot2::ggplot(tiles,
+  ggplot2::aes(x = Band, y = Position, fill = Value)) +
+  ggplot2::geom_raster() + ggplot2::scale_y_reverse() +
+  ggplot2::scale_x_continuous(breaks = seq_along(pick), labels = pick) +
+  ggplot2::scale_fill_viridis_c(na.value = "#CBD3DD") +
+  ggplot2::labs(x = "Selected index", y = "Displayed row") +
+  ggplot2::theme_minimal()
+print(summary_map)
+# Check coverage and centre each plane independently.
+residual <- sweep(z, 2, tab$Median, FUN = "-")
+spread <- matrixStats::colMads(z, na.rm = TRUE, constant = 1)
+print(data.frame(Plane = pick, Missing = x_count - tab$Count,
+                 MedianAbsoluteDeviation = spread))
+stopifnot(max(abs(matrixStats::colMedians(residual, na.rm = TRUE))) <
+          1e-8 * max(1, abs(tab$Peak)))
+if (interactive() && requireNamespace("plotly", quietly = TRUE)) {
+  print(plotly::ggplotly(summary_map))
+}
+print(tab, row.names = FALSE)
+```
+
+| Plane | Count | Mean | Median | Peak |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 9918 | 2023.2 | 1248.2 | 7090.9 |
+| 2 | 9918 | 0.0043609 | 0 | 135 |
+| 3 | 9918 | 294.38 | 80 | 992 |
+
+![Extracting cycles from a recording. The rows correspond to the preceding comparison table.](images/3.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/3/example.R) includes the data preparation and plotting commands. See also [Segment gait cycles · gaitR](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-cycles.html).
+
+## Exercise {#sec-ch-03-step-and-stride-duration-exercise}
+
+**Can a longer step be identified from stride duration alone?**
+
+Move the first right contact from 0.50 to 0.54 s. The first right step increases by 0.04 s and the following left step decreases by the same amount. The duration of the first stride remains 1.04 s. A comparison restricted to left stride durations would therefore miss this change in the distribution of time between consecutive steps.
+
+## For reviewers {#sec-ch-03-step-and-stride-duration-review}
+
+Can each reported stride be traced to two consecutive contacts on the same side? Describe exclusions due to missing markers and incomplete cycles. When several strides per individual were retained, check the level at which variability and confidence intervals were estimated.

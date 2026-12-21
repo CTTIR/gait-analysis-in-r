@@ -1,0 +1,98 @@
+# Time normalisation and angular displacement {#sec-ch-04-time-normalisation-and-angular-displacement}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+Two strides of 1.0 and 1.2 s were represented by the same sinusoidal angular displacement as a function of the proportion of the stride completed. The maximum occurred at 25% of both strides. In the original time scale the corresponding observations were separated by 50 ms.
+
+A difference between the two curves at a common time can therefore be observed even in the absence of a difference at a common phase. Conversely, normalisation to the duration of a stride removes information on its absolute duration. Both the duration and the definition of the event used to initiate the cycle should accompany an average normalised curve.
+
+We introduced a further difference of five degrees at every phase. This difference is retained after normalisation. A comparison based solely on correlation would fail to identify the constant angular displacement. Inspection of the pointwise differences separates a displacement of the entire curve from a local deviation confined to part of the stride.
+
+## Calculation in R {#sec-ch-04-time-normalisation-and-angular-displacement-calculation}
+
+```r
+phase <- seq(0,1,by=.125)
+angle <- 20+15*sin(2*pi*phase)
+out <- data.frame(Percent=100*phase, FirstMS=1000*phase,
+                  SecondMS=1200*phase, First=angle, Second=angle+5)
+peak <- which.max(angle)
+stopifnot(out$SecondMS[peak]-out$FirstMS[peak]==50,
+          max(abs(out$Second-out$First-5))<1e-12)
+print(out)
+```
+
+| Percent | FirstMS | SecondMS | First | Second |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | 20 | 25 |
+| 12.5 | 125 | 150 | 30.607 | 35.607 |
+| 50 | 500 | 600 | 20 | 25 |
+| 75 | 750 | 900 | 5 | 10 |
+| 87.5 | 875 | 1050 | 9.3934 | 14.393 |
+| 100 | 1000 | 1200 | 20 | 25 |
+
+The table shows selected rows. The script prints the complete series.
+
+```{=html}
+<div class="measurement" data-lab="4" data-section="D4"></div>
+```
+
+## A constant difference between curves {#sec-ch-04-time-normalisation-and-angular-displacement-comparison}
+
+The second example evaluates two angular trajectories at 101 positions from 0 to 100% of a cycle. A constant of five degrees was added to the reference trajectory. The values in the resulting trajectory range from ten to 40 degrees. Sorting them gives the distribution of angles across positions. The order of the positions is lost in this calculation. Recover the paired trajectories before examining the phase at which a discrepancy occurs.
+
+```{=html}
+<p class="lab-links"><a href="labs/4/calculation.R" download>Calculation in R</a> · <a href="labs/4/example.R" download>Complete R script</a> · <a href="labs/4/observations.csv" download>Data</a> · <a href="labs/4/comparison.csv" download>Results</a> · <a href="labs/4/comparison.png" download>Figure</a></p>
+```
+
+```r
+library(gaitR)
+set.seed(2026)
+phase <- seq(0, 100, length.out = 101)
+reference <- 20 + 15 * sin(2 * pi * phase/100)
+result <- gait_compare_waveforms(reference + 5, reference, unit = "degrees")
+
+# Keep a numeric extract of the result for the comparison.
+field <- result$curves$data
+v <- as.numeric(field)
+dat <- data.frame(Index = seq_along(v), Value = v)
+dat <- dplyr::filter(dat, is.finite(Value))
+prob <- seq(0, 1, by = 0.1)
+tab <- data.frame(Percent = round(100 * prob),
+  Linear = as.numeric(quantile(dat$Value, prob, type = 7)),
+  Observed = as.numeric(quantile(dat$Value, prob, type = 1)))
+tab$AtOrBelow <- ecdf(dat$Value)(tab$Linear)
+stopifnot(isTRUE(all.equal(tab$Linear[6], median(dat$Value))))
+print(tab, row.names = FALSE)
+```
+
+| Percent | Linear | Observed | AtOrBelow |
+| --- | ---: | ---: | ---: |
+| 0 | 10 | 10 | 0.009901 |
+| 10 | 10.734 | 10.734 | 0.10891 |
+| 20 | 12.865 | 12.865 | 0.20792 |
+| 30 | 16.183 | 16.183 | 0.30693 |
+| 40 | 20.365 | 20.365 | 0.40594 |
+| 50 | 25 | 25 | 0.50495 |
+| 60 | 29.635 | 29.635 | 0.60396 |
+| 70 | 33.817 | 33.817 | 0.71287 |
+| 80 | 37.135 | 37.135 | 0.80198 |
+| 90 | 39.266 | 39.266 | 0.91089 |
+| 100 | 40 | 40 | 1 |
+
+![A constant difference between curves. The rows correspond to the preceding comparison table.](images/4.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/4/example.R) includes the data preparation and plotting commands. See also [Compare two explicitly aligned gait waveforms · gaitR](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-compare-waveforms.html).
+
+## Exercise {#sec-ch-04-time-normalisation-and-angular-displacement-exercise}
+
+**How large is a phase difference of five percentage points?**
+
+For a stride lasting one second a change of five percentage points corresponds to 50 ms. For a stride lasting 1.2 s the corresponding interval is 60 ms. Conversely, an event occurring 0.30 s after the start of each stride falls at 30% of the first and 25% of the second stride. Distinguish the comparison at equal times from that at equal proportions of the stride.
+
+## For reviewers {#sec-ch-04-time-normalisation-and-angular-displacement-review}
+
+How were the start and end of the cycle defined? Request the original durations, the number of positions evaluated per cycle and the interpolation rule. A separate comparison of event times is needed when timing differences are among the outcomes of interest.

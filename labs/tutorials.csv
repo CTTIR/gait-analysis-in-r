@@ -1,0 +1,39 @@
+Package,Title,URL,Simulation
+gaitR,A residual curve for choosing filter frequency,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-plot-residual-cutoff.html,0
+gaitR,Absolute agreement and consistency under a fixed offset,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-reliability.html,0
+gaitR,Agreement between paired measurements,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-agreement.html,0
+gaitR,Align an acquisition clock using paired synchronisation anchors,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-synchronise.html,0
+gaitR,Building a paired visit summary from repeated trials,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-longitudinal.html,0
+gaitR,Calculate a projected joint angle in two dimensions,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-angle-2d.html,0
+gaitR,Check log-distance scaling with an artificial coordinate basis,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-deviation-index.html,0
+gaitR,Choosing a frame rate for a movement animation,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-animate.html,0
+gaitR,Choosing a symmetry index for two positive values,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-symmetry.html,0
+gaitR,Compare two explicitly aligned gait waveforms,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-compare-waveforms.html,0
+gaitR,Counting events at the ends of a time window,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-window.html,0
+gaitR,"Cross-checking stride time, cadence and phase shares",https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-spatiotemporal.html,0
+gaitR,Detect gait events from kinematics,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-detect-events.html,0
+gaitR,Detect straight walking passes,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-passes.html,0
+gaitR,Distinguish side averages from a pooled stride estimate,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-spatiotemporal-summary.html,0
+gaitR,Estimating reference curves within fixed strata,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-reference-stratified.html,0
+gaitR,Extract point trajectories,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-point.html,0
+gaitR,Fit an orientation-preserving rigid transform between landmarks,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-align-landmarks.html,0
+gaitR,From a force threshold to an assigned contact,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-events-forceplate.html,0
+gaitR,Gait Profile Score and Gait Variable Scores,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-profile-score.html,0
+gaitR,Interpreting a sequence of projected skeletons,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-plot-skeleton-3d.html,0
+gaitR,Low-pass filter trajectories without phase shift,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-filter.html,0
+gaitR,Measure foot progression from a projected track,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-foot-progression.html,0
+gaitR,Plot the Movement Analysis Profile,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-plot-gait-profile.html,0
+gaitR,Preserve trial identity when pooling repeated cycles,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-study-parameters.html,0
+gaitR,Project a 3D trial into a video image,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-to-image.html,0
+gaitR,Project calibrated three-dimensional coordinates into an image,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-project-calibrated.html,0
+gaitR,Read bias and limits separately in a paired comparison,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-plot-gait-agreement.html,0
+gaitR,Recovering forward motion from belt-relative coordinates,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-treadmill-to-overground.html,0
+gaitR,Reliability intervals and absolute disagreement,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-plot-gait-reliability.html,0
+gaitR,Resample point-rate streams without bridging missing intervals,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-resample.html,0
+gaitR,Segment gait cycles,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-cycles.html,0
+gaitR,Select a smoothing cutoff from motion residuals,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-residual-cutoff.html,0
+gaitR,Test the tolerance window for matching motion events,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-compare-events.html,0
+gaitR,Testing gap filling against a hidden trajectory,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-fill-gaps.html,0
+gaitR,Time-normalise variables over gait cycles,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-normalise.html,0
+gaitR,Verify the frame key of a long motion table,https://cttir.github.io/tutorials/tutorials/time-series/gaitr-gait-points-long.html,0
+gaitR,Which force arrows survive a display threshold?,https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-plot-butterfly.html,0

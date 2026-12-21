@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Chapter 4 Time normalisation and angular displacement | Gait Analysis in R</title>
+<meta name="author" content="R. Heller">
+<meta name="description" content="R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21  Two strides of 1.0 and 1.2 s were represented by the same sinusoidal angular displacement as a function of the proportion of the stride...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="Chapter 4 Time normalisation and angular displacement | Gait Analysis in R">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://cttir.github.io/gait-analysis-in-r/sec-ch-04-time-normalisation-and-angular-displacement.html">
+<meta property="og:image" content="https://cttir.github.io/gait-analysis-in-r/images/cover.png">
+<meta property="og:description" content="R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21  Two strides of 1.0 and 1.2 s were represented by the same sinusoidal angular displacement as a function of the proportion of the stride...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 4 Time normalisation and angular displacement | Gait Analysis in R">
+<meta name="twitter:description" content="R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21  Two strides of 1.0 and 1.2 s were represented by the same sinusoidal angular displacement as a function of the proportion of the stride...">
+<meta name="twitter:image" content="https://cttir.github.io/gait-analysis-in-r/images/cover.png">
+<!-- JS --><script src="style/vendor/clipboard.min.js"></script><script src="style/vendor/fuse.js"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Inter-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.11.0/transition.js"></script><script src="libs/bs3compat-0.11.0/tabs.js"></script><script src="libs/bs3compat-0.11.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><link rel="stylesheet" href="style/font-awesome.min.css">
+<script defer src="style/measure.js"></script><script src="style/vendor/autocomplete.jquery.min.js"></script><script src="style/vendor/mark.min.js"></script><!-- CSS --><style type="text/css">
+
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<link rel="stylesheet" href="style/style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="Movement, Timing and Repeatability">Gait Analysis in R</a>:
+        <small class="text-muted">Movement, Timing and Repeatability</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">Welcome!</a></li>
+<li><a class="" href="sec-00-impressum.html">Impressum</a></li>
+<li><a class="" href="sec-00-about-the-author.html">About the author</a></li>
+<li><a class="" href="sec-laboratory.html">Laboratory guide</a></li>
+<li><a class="" href="sec-ch-01-time-in-the-camera-and-on-the-reference-clock.html"><span class="header-section-number">1</span> Time in the camera and on the reference clock</a></li>
+<li><a class="" href="sec-ch-02-matching-initial-contacts.html"><span class="header-section-number">2</span> Matching initial contacts</a></li>
+<li><a class="" href="sec-ch-03-step-and-stride-duration.html"><span class="header-section-number">3</span> Step and stride duration</a></li>
+<li><a class="active" href="sec-ch-04-time-normalisation-and-angular-displacement.html"><span class="header-section-number">4</span> Time normalisation and angular displacement</a></li>
+<li><a class="" href="sec-ch-05-agreement-of-two-measurements.html"><span class="header-section-number">5</span> Agreement of two measurements</a></li>
+<li><a class="" href="sec-ch-06-selecting-frames-for-the-movement-sequence.html"><span class="header-section-number">6</span> Selecting frames for the movement sequence</a></li>
+<li><a class="" href="sec-resources.html">Tutorial index</a></li>
+<li><a class="" href="sec-colophon.html">Colophon</a></li>
+</ul>
+
+        <div class="book-extra">
+          <p><a id="book-repo" href="https://github.com/CTTIR/gait-analysis-in-r">View book source <i class="fab fa-github"></i></a></p>
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="sec-ch-04-time-normalisation-and-angular-displacement" class="section level1" number="4">
+<h1>
+<span class="header-section-number">4</span> Time normalisation and angular displacement<a class="anchor" aria-label="anchor" href="#sec-ch-04-time-normalisation-and-angular-displacement"><i class="fas fa-link"></i></a>
+</h1><nav aria-label="Book downloads" class="book-downloads"><a href="gait-analysis-in-r.pdf">Entire book (PDF)</a> · <a href="gait-analysis-in-r.epub">Entire book (EPUB)</a> · <a href="downloads/chapters/sec-ch-04-time-normalisation-and-angular-displacement.pdf">Chapter 4 (PDF)</a> · <a href="downloads/chapters/sec-ch-04-time-normalisation-and-angular-displacement.epub">Chapter 4 (EPUB)</a></nav>
+<!-- page-provenance:start -->
+<div class="page-provenance">
+<p><em>R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21</em></p>
+</div>
+<!-- page-provenance:end -->
+<p>Two strides of 1.0 and 1.2 s were represented by the same sinusoidal angular displacement as a function of the proportion of the stride completed. The maximum occurred at 25% of both strides. In the original time scale the corresponding observations were separated by 50 ms.</p>
+<p>A difference between the two curves at a common time can therefore be observed even in the absence of a difference at a common phase. Conversely, normalisation to the duration of a stride removes information on its absolute duration. Both the duration and the definition of the event used to initiate the cycle should accompany an average normalised curve.</p>
+<p>We introduced a further difference of five degrees at every phase. This difference is retained after normalisation. A comparison based solely on correlation would fail to identify the constant angular displacement. Inspection of the pointwise differences separates a displacement of the entire curve from a local deviation confined to part of the stride.</p>
+<div id="sec-ch-04-time-normalisation-and-angular-displacement-calculation" class="section level2" number="4.1">
+<h2>
+<span class="header-section-number">4.1</span> Calculation in R<a class="anchor" aria-label="anchor" href="#sec-ch-04-time-normalisation-and-angular-displacement-calculation"><i class="fas fa-link"></i></a>
+</h2>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span>,by<span class="op">=</span><span class="fl">.125</span><span class="op">)</span></span>
+<span><span class="va">angle</span> <span class="op">&lt;-</span> <span class="fl">20</span><span class="op">+</span><span class="fl">15</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="va">pi</span><span class="op">*</span><span class="va">phase</span><span class="op">)</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Percent<span class="op">=</span><span class="fl">100</span><span class="op">*</span><span class="va">phase</span>, FirstMS<span class="op">=</span><span class="fl">1000</span><span class="op">*</span><span class="va">phase</span>,</span>
+<span>                  SecondMS<span class="op">=</span><span class="fl">1200</span><span class="op">*</span><span class="va">phase</span>, First<span class="op">=</span><span class="va">angle</span>, Second<span class="op">=</span><span class="va">angle</span><span class="op">+</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">angle</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">SecondMS</span><span class="op">[</span><span class="va">peak</span><span class="op">]</span><span class="op">-</span><span class="va">out</span><span class="op">$</span><span class="va">FirstMS</span><span class="op">[</span><span class="va">peak</span><span class="op">]</span><span class="op">==</span><span class="fl">50</span>,</span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">Second</span><span class="op">-</span><span class="va">out</span><span class="op">$</span><span class="va">First</span><span class="op">-</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">&lt;</span><span class="fl">1e-12</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th align="right">Percent</th>
+<th align="right">FirstMS</th>
+<th align="right">SecondMS</th>
+<th align="right">First</th>
+<th align="right">Second</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">20</td>
+<td align="right">25</td>
+</tr>
+<tr class="even">
+<td align="right">12.5</td>
+<td align="right">125</td>
+<td align="right">150</td>
+<td align="right">30.607</td>
+<td align="right">35.607</td>
+</tr>
+<tr class="odd">
+<td align="right">50</td>
+<td align="right">500</td>
+<td align="right">600</td>
+<td align="right">20</td>
+<td align="right">25</td>
+</tr>
+<tr class="even">
+<td align="right">75</td>
+<td align="right">750</td>
+<td align="right">900</td>
+<td align="right">5</td>
+<td align="right">10</td>
+</tr>
+<tr class="odd">
+<td align="right">87.5</td>
+<td align="right">875</td>
+<td align="right">1050</td>
+<td align="right">9.3934</td>
+<td align="right">14.393</td>
+</tr>
+<tr class="even">
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">1200</td>
+<td align="right">20</td>
+<td align="right">25</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table shows selected rows. The script prints the complete series.</p>
+<div class="measurement" data-lab="4" data-section="D4"></div>
+</div>
+<div id="sec-ch-04-time-normalisation-and-angular-displacement-comparison" class="section level2" number="4.2">
+<h2>
+<span class="header-section-number">4.2</span> A constant difference between curves<a class="anchor" aria-label="anchor" href="#sec-ch-04-time-normalisation-and-angular-displacement-comparison"><i class="fas fa-link"></i></a>
+</h2>
+<p>The second example evaluates two angular trajectories at 101 positions from 0 to 100% of a cycle. A constant of five degrees was added to the reference trajectory. The values in the resulting trajectory range from ten to 40 degrees. Sorting them gives the distribution of angles across positions. The order of the positions is lost in this calculation. Recover the paired trajectories before examining the phase at which a discrepancy occurs.</p>
+<p class="lab-links"><a href="labs/4/calculation.R" download>Calculation in R</a> · <a href="labs/4/example.R" download>Complete R script</a> · <a href="labs/4/observations.csv" download>Data</a> · <a href="labs/4/comparison.csv" download>Results</a> · <a href="labs/4/comparison.png" download>Figure</a></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">phase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, length.out <span class="op">=</span> <span class="fl">101</span><span class="op">)</span></span>
+<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">15</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="va">phase</span><span class="op">/</span><span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">gait_compare_waveforms</span><span class="op">(</span><span class="va">reference</span> <span class="op">+</span> <span class="fl">5</span>, <span class="va">reference</span>, unit <span class="op">=</span> <span class="st">"degrees"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Keep a numeric extract of the result for the comparison.</span></span>
+<span><span class="va">field</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">curves</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">field</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, Value <span class="op">=</span> <span class="va">v</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">Value</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">prob</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Percent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">prob</span><span class="op">)</span>,</span>
+<span>  Linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">Value</span>, <span class="va">prob</span>, type <span class="op">=</span> <span class="fl">7</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">Value</span>, <span class="va">prob</span>, type <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tab</span><span class="op">$</span><span class="va">AtOrBelow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ecdf.html">ecdf</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">Value</span><span class="op">)</span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">Linear</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">Linear</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">Value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">tab</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th>Percent</th>
+<th align="right">Linear</th>
+<th align="right">Observed</th>
+<th align="right">AtOrBelow</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">0.009901</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td align="right">10.734</td>
+<td align="right">10.734</td>
+<td align="right">0.10891</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td align="right">12.865</td>
+<td align="right">12.865</td>
+<td align="right">0.20792</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td align="right">16.183</td>
+<td align="right">16.183</td>
+<td align="right">0.30693</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td align="right">20.365</td>
+<td align="right">20.365</td>
+<td align="right">0.40594</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td align="right">25</td>
+<td align="right">25</td>
+<td align="right">0.50495</td>
+</tr>
+<tr class="odd">
+<td>60</td>
+<td align="right">29.635</td>
+<td align="right">29.635</td>
+<td align="right">0.60396</td>
+</tr>
+<tr class="even">
+<td>70</td>
+<td align="right">33.817</td>
+<td align="right">33.817</td>
+<td align="right">0.71287</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td align="right">37.135</td>
+<td align="right">37.135</td>
+<td align="right">0.80198</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td align="right">39.266</td>
+<td align="right">39.266</td>
+<td align="right">0.91089</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td align="right">40</td>
+<td align="right">40</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table></div>
+<div class="float">
+<img src="images/4.png" style="width:84.0%" alt="A constant difference between curves. The rows correspond to the preceding comparison table."><div class="figcaption">A constant difference between curves. The rows correspond to the preceding comparison table.</div>
+</div>
+<p>The <a href="https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/4/example.R">complete R script</a> includes the data preparation and plotting commands. See also <a href="https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-compare-waveforms.html">Compare two explicitly aligned gait waveforms · gaitR</a>.</p>
+</div>
+<div id="sec-ch-04-time-normalisation-and-angular-displacement-exercise" class="section level2" number="4.3">
+<h2>
+<span class="header-section-number">4.3</span> Exercise<a class="anchor" aria-label="anchor" href="#sec-ch-04-time-normalisation-and-angular-displacement-exercise"><i class="fas fa-link"></i></a>
+</h2>
+<p><strong>How large is a phase difference of five percentage points?</strong></p>
+<p>For a stride lasting one second a change of five percentage points corresponds to 50 ms. For a stride lasting 1.2 s the corresponding interval is 60 ms. Conversely, an event occurring 0.30 s after the start of each stride falls at 30% of the first and 25% of the second stride. Distinguish the comparison at equal times from that at equal proportions of the stride.</p>
+</div>
+<div id="sec-ch-04-time-normalisation-and-angular-displacement-review" class="section level2" number="4.4">
+<h2>
+<span class="header-section-number">4.4</span> For reviewers<a class="anchor" aria-label="anchor" href="#sec-ch-04-time-normalisation-and-angular-displacement-review"><i class="fas fa-link"></i></a>
+</h2>
+<p>How were the start and end of the cycle defined? Request the original durations, the number of positions evaluated per cycle and the interpolation rule. A separate comparison of event times is needed when timing differences are among the outcomes of interest.</p>
+
+</div>
+</div>
+<button hidden type="button" id="mode-switch" aria-label="Colour mode"></button>
+<style>
+.cttir-mode-button,.cttir-mode-panel button {
+  font: 500 16px/1.35 system-ui,sans-serif !important;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 6px;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-indent: 0;
+  white-space: nowrap;
+}
+.cttir-mode-button {flex-shrink: 0;vertical-align: middle;align-self: center;}
+.cttir-mode-button svg,.cttir-mode-panel svg {
+  display:block;position:static; flex:0 0 20px;width:20px;height:20px;
+  max-width:none;margin:0;color:inherit;
+}
+.cttir-mode-button::after {
+  content: "";border: 4px solid transparent;border-top-color: currentColor;
+  margin-top: 5px;
+}
+.cttir-mode-panel,.cttir-mode-float {
+  font-size: 16px;
+  border:1px solid #8797a8;
+  color:#212121;
+  background:#fafafa;
+  position:fixed;
+  margin:0;
+  z-index:10001;
+  border-radius:8px;
+  box-shadow:0 4px 16px #0e233221;
+}
+.cttir-mode-panel {width:164px;max-width:95vw;max-height:92vh;overflow:auto;padding:4px;}
+.cttir-mode-panel[hidden] {display:none!important;}
+.cttir-mode-float {right:14px;bottom:18px;}
+.cttir-mode-panel[data-scheme=dark],.cttir-mode-float[data-scheme=dark] {
+  background:#212121;color:#fafafa;
+}
+.cttir-mode-panel button {
+  width:100%;justify-content:flex-start;column-gap:10px;padding:8px 12px;
+}
+.cttir-mode-panel button:hover,.cttir-mode-button:hover {box-shadow:inset 0 0 0 2px #7896b3;}
+.cttir-mode-panel button[aria-pressed=true] {color:white;background:#155eab;}
+.cttir-mode-panel button[aria-pressed=true]::after {content:"✓";margin-left:auto;}
+.cttir-mode-button:focus-visible,.cttir-mode-panel button:focus-visible {outline:2px solid currentColor;outline-offset:-3px;}
+.cttir-mode-ready .quarto-color-scheme-toggle,.cttir-mode-ready #dark-mode-toggle {display:none!important;}
+@media print {.cttir-mode-panel,.cttir-mode-button {display:none!important;}}
+</style>
+<script>
+(() => {
+  function prepare() {
+    if (document.querySelector('.cttir-mode-button')) return;
+    const quarto = document.querySelector('.quarto-color-scheme-toggle');
+    const original = quarto || document.querySelector('#mode-switch,#dark-mode-toggle,#lightswitch');
+    if (!original) return;
+    const os = window.matchMedia('(prefers-color-scheme: dark)');
+    const label = {light:'Light', dark:'Dark', auto:'Auto'};
+    const glyphs = {
+      light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+      dark:'<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
+      auto:'<circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/>'
+    };
+    const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[key]+'</svg>';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'cttir-mode-button';
+    toggle.id = 'dropdown-lightswitch';
+    toggle.setAttribute('aria-expanded','false');
+    toggle.setAttribute('aria-controls','cttir-mode-panel');
+    const panel = document.createElement('div');
+    panel.className = panel.id = 'cttir-mode-panel';
+    panel.hidden = true;
+    panel.setAttribute('role','group');
+    panel.setAttribute('aria-label','Colour mode');
+    const fixed = !original.closest('.navbar') && original.id !== 'lightswitch';
+    if (fixed) {
+      toggle.classList.add('cttir-mode-float');
+      document.body.append(toggle);
+    } else original.before(toggle);
+    original.hidden = true;
+    document.body.append(panel);
+    document.documentElement.classList.add('cttir-mode-ready');
+    let mode = 'auto';
+    try {
+      const value = localStorage.getItem('theme');
+      if (Object.hasOwn(label,value)) mode = value;
+    } catch (_) {}
+    function apply() {
+      const scheme = mode === 'auto' ? (os.matches ? 'dark' : 'light') : mode;
+      if (quarto) {
+        const dark = document.body.classList.contains('quarto-dark');
+        if ((scheme === 'dark') !== dark && window.quartoToggleColorScheme) {
+          try { window.quartoToggleColorScheme(); } catch (_) {}
+        }
+      } else if (original.id === 'dark-mode-toggle') {
+        document.body.classList.remove('colorscheme-auto','colorscheme-dark','colorscheme-light');
+        document.body.classList.add('colorscheme-'+scheme);
+      } else document.documentElement.dataset.theme = scheme;
+      toggle.title = 'Colour mode, '+label[mode];
+      toggle.setAttribute('aria-label',toggle.title);
+      toggle.innerHTML = icon(mode);
+      panel.dataset.scheme = toggle.dataset.scheme = scheme;
+      for (const option of panel.children) {
+        const on = option.dataset.bsThemeValue === mode;
+        option.setAttribute('aria-pressed',String(on));
+        option.classList.toggle('active',on);
+      }
+    }
+    function close(focus) {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded','false');
+      if (focus) toggle.focus({preventScroll:true});
+    }
+    for (const key of Object.keys(label)) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.dataset.bsThemeValue = key;
+      item.innerHTML = icon(key)+label[key];
+      item.onclick = () => {
+        mode = key;
+        try { localStorage.setItem('theme',key); } catch (_) {}
+        close(true);
+        apply();
+      };
+      panel.append(item);
+    }
+    function place() {
+      if (panel.hidden) return;
+      const r = toggle.getBoundingClientRect();
+      panel.style.left = Math.max(6,Math.min(innerWidth-panel.offsetWidth-6,r.right-panel.offsetWidth))+'px';
+      panel.style.top = Math.max(6,r.bottom+panel.offsetHeight+12 > innerHeight ?
+        r.top-panel.offsetHeight-4 : r.bottom+4)+'px';
+    }
+    toggle.onclick = e => {
+      e.stopPropagation();
+      if (!panel.hidden) return close(true);
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded','true');
+      place();
+      panel.querySelector('.active').focus({preventScroll:true});
+    };
+    panel.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      if (e.key === 'Tab') close(true);
+      if (['ArrowDown','ArrowUp'].includes(e.key)) {
+        e.preventDefault();
+        const i = Array.from(panel.children).indexOf(document.activeElement);
+        panel.children[(i+(e.key==='ArrowDown'?1:2))%3].focus();
+      }
+    };
+    document.addEventListener('pointerdown', e => {
+      if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) close(false);
+    });
+    window.addEventListener('resize',place);
+    document.addEventListener('scroll',place,true);
+    os.addEventListener('change',()=> { if(mode==='auto') apply(); });
+    apply();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',prepare);
+  else prepare();
+})();
+</script><!-- Offer only downloads produced and inventoried by this build. --><script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    var source = document.getElementById("book-source");
+    var extra = source && source.closest(".book-extra");
+    if (!extra) return;
+    try {
+      var response = await fetch("downloads.json");
+      if (!response.ok) return;
+      var files = await response.json();
+      // Chapter downloads come from the shared panel under each chapter title.
+      var candidates = [
+        ["gait-analysis-in-r.pdf", "Entire book (PDF)"],
+        ["gait-analysis-in-r.epub", "Entire book (EPUB)"]
+      ];
+      var available = candidates.filter(function (item) { return files.includes(item[0]); });
+      if (!available.length) return;
+      var wrap = document.createElement("div");
+      wrap.className = "book-downloads";
+      var heading = document.createElement("h6");
+      heading.textContent = "Downloads";
+      wrap.appendChild(heading);
+      var list = document.createElement("ul");
+      list.className = "list-unstyled";
+      available.forEach(function (item) {
+        var li = document.createElement("li");
+        var link = document.createElement("a");
+        link.href = item[0]; link.textContent = item[1];
+        li.appendChild(link); list.appendChild(li);
+      });
+      wrap.appendChild(list);
+      extra.parentNode.insertBefore(wrap, extra);
+    } catch (error) {
+      // An unavailable inventory means there are no verified download links.
+    }
+  });
+</script><!-- Footer attribution --><div class="bookdown-attribution">
+  This book was built by the <a href="https://bookdown.org/"><strong>bookdown</strong></a> R package.
+</div>
+
+<nav aria-label="Publication information" class="publication-links"><p><a href="https://cttir.github.io/gait-analysis-in-r/sec-00-impressum.html">Book imprint</a> · <a href="https://cttir.github.io/website/impressum/">Legal notice (German)</a> · <a href="https://cttir.github.io/website/datenschutz/">Privacy policy (German)</a> · <a href="https://cttir.github.io/gait-analysis-in-r/sec-00-impressum.html#vg-wort">VG WORT and privacy</a></p></nav><div class="chapter-nav">
+<div class="prev"><a href="sec-ch-03-step-and-stride-duration.html"><span class="header-section-number">3</span> Step and stride duration</a></div>
+<div class="next"><a href="sec-ch-05-agreement-of-two-measurements.html"><span class="header-section-number">5</span> Agreement of two measurements</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#sec-ch-04-time-normalisation-and-angular-displacement"><span class="header-section-number">4</span> Time normalisation and angular displacement</a></li>
+<li><a class="nav-link" href="#sec-ch-04-time-normalisation-and-angular-displacement-calculation"><span class="header-section-number">4.1</span> Calculation in R</a></li>
+<li><a class="nav-link" href="#sec-ch-04-time-normalisation-and-angular-displacement-comparison"><span class="header-section-number">4.2</span> A constant difference between curves</a></li>
+<li><a class="nav-link" href="#sec-ch-04-time-normalisation-and-angular-displacement-exercise"><span class="header-section-number">4.3</span> Exercise</a></li>
+<li><a class="nav-link" href="#sec-ch-04-time-normalisation-and-angular-displacement-review"><span class="header-section-number">4.4</span> For reviewers</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+<li><a id="book-source" href="https://github.com/CTTIR/gait-analysis-in-r/blob/main/chapters/04-time-normalisation-and-angular-displacement.Rmd">View source <i class="fab fa-github"></i></a></li>
+          <li><a id="book-edit" href="https://github.com/CTTIR/gait-analysis-in-r/edit/main/chapters/04-time-normalisation-and-angular-displacement.Rmd">Edit this page <i class="fab fa-github"></i></a></li>
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Gait Analysis in R</strong>: Movement, Timing and Repeatability" was written by R. Heller. It was last built on 2026-12-21.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer>
+</body>
+</html>

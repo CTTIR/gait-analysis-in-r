@@ -1,0 +1,7 @@
+height <- function(t) 80*exp(-((t-.375)/.065)^2)
+fps <- c(10,20,25,40,50,80)
+peak <- vapply(fps, function(f) max(height((0:f)/f)),0.0)
+out <- data.frame(Rate=fps, ObservedMM=peak, MissedMM=80-peak)
+stopifnot(peak[4]==80,peak[5]<peak[4])
+print(out)
+write.csv(out,"D6.csv",row.names=FALSE)

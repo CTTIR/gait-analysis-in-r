@@ -1,0 +1,24 @@
+book_filename: "gait-analysis-in-r"
+delete_merged_file: true
+language:
+  ui:
+    chapter_name: "Chapter "
+output_dir: "docs"
+new_session: no
+before_chapter_script: "_common.R"
+rmd_subdir: true
+rmd_files:
+  - 'index.Rmd'
+  - '00-impressum.Rmd'
+  - '00-about-the-author.Rmd'
+  - '00-laboratory.Rmd'
+  - '_part-one.Rmd'
+  - 'chapters/01-time-in-the-camera-and-on-the-reference-clock.Rmd'
+  - 'chapters/02-matching-initial-contacts.Rmd'
+  - 'chapters/03-step-and-stride-duration.Rmd'
+  - '_part-two.Rmd'
+  - 'chapters/04-time-normalisation-and-angular-displacement.Rmd'
+  - 'chapters/05-agreement-of-two-measurements.Rmd'
+  - 'chapters/06-selecting-frames-for-the-movement-sequence.Rmd'
+  - '90-tutorials.Rmd'
+  - '95-colophon.Rmd'

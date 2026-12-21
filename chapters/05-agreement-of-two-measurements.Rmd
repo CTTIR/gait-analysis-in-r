@@ -1,0 +1,87 @@
+# Agreement of two measurements {#sec-ch-05-agreement-of-two-measurements}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+Walking speed was assessed by two methods in six independent individuals. The difference was calculated by subtracting the reference value from the value obtained with the second method. The signed differences amounted to minus 0.10, 0.10, minus 0.05, 0.05, minus 0.15 and 0.15 m/s. The mean difference was zero. In none of the six individuals were the measurements identical.
+
+The absolute differences describe the magnitude of the discrepancies irrespective of their direction. A mean absolute difference of 0.10 m/s and a mean signed difference of zero are thus compatible with the same observations. To examine dependence on the magnitude of the measurement, each difference is displayed against the corresponding mean of both methods.
+
+The limits calculated below are descriptive estimates based on a normal approximation for the distribution of differences. With six independent observations their precision is limited. An acceptable discrepancy would have to be defined in relation to the intended measurement before inspecting these data.
+
+## Calculation in R {#sec-ch-05-agreement-of-two-measurements-calculation}
+
+```r
+ref <- c(.8,.9,1,1.1,1.2,1.3)
+measured <- ref+c(-.1,.1,-.05,.05,-.15,.15)
+d <- measured-ref
+out <- data.frame(Person=1:6, Mean=(ref+measured)/2, Difference=d)
+print(mean(d)+c(-1,1)*1.96*sd(d))
+stopifnot(abs(mean(d))<1e-12,abs(mean(abs(d))-.10)<1e-12)
+print(out)
+```
+
+| Person | Mean | Difference |
+| ---: | ---: | ---: |
+| 1 | 0.75 | -0.1 |
+| 2 | 0.95 | 0.1 |
+| 3 | 0.975 | -0.05 |
+| 4 | 1.125 | 0.05 |
+| 5 | 1.125 | -0.15 |
+| 6 | 1.375 | 0.15 |
+
+```{=html}
+<div class="measurement" data-lab="5" data-section="D5"></div>
+```
+
+## Mean of each pair and difference within a pair {#sec-ch-05-agreement-of-two-measurements-comparison}
+
+In the gaitR calculation five pairs were available. Their means ranged from 1.05 to 1.65. Subtracting the median of these five means yields the centred values in the second table. These values describe the location of each pair along the horizontal axis of an agreement plot. The vertical coordinate requires the original within-pair difference. It cannot be recovered from the pair mean alone.
+
+```{=html}
+<p class="lab-links"><a href="labs/5/calculation.R" download>Calculation in R</a> · <a href="labs/5/example.R" download>Complete R script</a> · <a href="labs/5/observations.csv" download>Data</a> · <a href="labs/5/comparison.csv" download>Results</a> · <a href="labs/5/comparison.png" download>Figure</a></p>
+```
+
+```r
+library(gaitR)
+set.seed(2026)
+measured <- c(1, 1.2, 1.4, 1.5, 1.7)
+reference <- c(1.1, 1.2, 1.3, 1.6, 1.6)
+result <- gait_agreement(measured, reference)
+
+# Keep a numeric extract of the result for the comparison.
+field <- result$data$mean
+v <- as.numeric(field)
+dat <- data.frame(Index = seq_along(v), Value = v)
+dat <- dplyr::filter(dat, is.finite(Value))
+tab <- data.frame(Row = dat$Index, Value = dat$Value,
+                  Deviation = dat$Value - median(dat$Value),
+                  AverageRank = rank(dat$Value, ties.method = "average"))
+stopifnot(abs(sum(tab$AverageRank) - nrow(tab) * (nrow(tab) + 1) / 2) < 1e-6)
+print(tab, row.names = FALSE)
+```
+
+| Row | Value | Deviation | AverageRank |
+| --- | ---: | ---: | ---: |
+| 1 | 1.05 | -0.3 | 1 |
+| 2 | 1.2 | -0.15 | 2 |
+| 3 | 1.35 | 0 | 3 |
+| 4 | 1.55 | 0.2 | 4 |
+| 5 | 1.65 | 0.3 | 5 |
+
+![Mean of each pair and difference within a pair. The rows correspond to the preceding comparison table.](images/5.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/5/example.R) includes the data preparation and plotting commands. See also [Agreement between paired measurements · gaitR](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-agreement.html).
+
+## Exercise {#sec-ch-05-agreement-of-two-measurements-exercise}
+
+**How is the direction of the difference defined?**
+
+Interchange the reference and the second measurement. The horizontal position of every pair remains unchanged. Each vertical position changes sign. In this example the mean remains zero. After increasing all values of the second method by 0.05 m/s the mean difference becomes 0.05 m/s in the original order and minus 0.05 m/s in the reverse order. The standard deviation of the differences remains unchanged.
+
+## For reviewers {#sec-ch-05-agreement-of-two-measurements-review}
+
+Which method was subtracted from which and in which unit were the limits expressed? Determine whether replicate observations on the same individual contributed to the calculation and how their dependence was considered. The direction of a systematic difference is lost upon taking absolute values.

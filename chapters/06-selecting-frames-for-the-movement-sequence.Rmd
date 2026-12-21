@@ -1,0 +1,89 @@
+# Selecting frames for the movement sequence {#sec-ch-06-selecting-frames-for-the-movement-sequence}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+The maximum height of a marker was to be identified from a sequence of images. A smooth trajectory of known height was specified for a single stride. Its highest point occurred 0.375 s after the initial contact. At 20 frames per second the adjacent observations occurred at 0.35 and 0.40 s. Both yielded the same height, below the maximum of the original trajectory.
+
+Increasing the frame rate reduced the interval between consecutive observations. Whether the maximum was observed exactly depended on the position of the sampling times relative to the maximum. Thus, an increase from 40 to 50 frames per second in this example reduced the largest observed height. The underlying movement was unchanged.
+
+For the final analysis retain the original frame times, the matched events and the duration of each stride alongside the animation. Distinguish interpolated positions from observations. A second observer should be able to recover the reported height from the corresponding frame and the spatial calibration.
+
+## Calculation in R {#sec-ch-06-selecting-frames-for-the-movement-sequence-calculation}
+
+```r
+height <- function(t) 80*exp(-((t-.375)/.065)^2)
+fps <- c(10,20,25,40,50,80)
+peak <- vapply(fps, function(f) max(height((0:f)/f)),0.0)
+out <- data.frame(Rate=fps, ObservedMM=peak, MissedMM=80-peak)
+stopifnot(peak[4]==80,peak[5]<peak[4])
+print(out)
+```
+
+| Rate | ObservedMM | MissedMM |
+| ---: | ---: | ---: |
+| 10 | 68.999 | 11.001 |
+| 20 | 68.999 | 11.001 |
+| 25 | 75.851 | 4.1489 |
+| 40 | 80 | 0 |
+| 50 | 79.528 | 0.47198 |
+| 80 | 80 | 0 |
+
+```{=html}
+<div class="measurement" data-lab="6" data-section="D6"></div>
+```
+
+## The largest displacement between displayed frames {#sec-ch-06-selecting-frames-for-the-movement-sequence-comparison}
+
+In the simulated trajectory the largest change between displayed positions decreased from approximately 94.2 at six frames per second to 24.1 at 30 frames per second. The highest displayed value was approximately 154.5 at both rates. The change between adjacent frames and the deviation of the maximum from the original measurement thus describe different properties of the sequence.
+
+```{=html}
+<p class="lab-links"><a href="labs/6/calculation.R" download>Calculation in R</a> · <a href="labs/6/example.R" download>Complete R script</a> · <a href="labs/6/observations.csv" download>Data</a> · <a href="labs/6/comparison.csv" download>Results</a> · <a href="labs/6/comparison.png" download>Figure</a> · <a href="labs/6/motion.gif" download>Animation</a></p>
+```
+
+```r
+library(gaitR)
+set.seed(2026)
+tr <- gait_simulate(n_strides = 3, seed = 5)
+dat <- data.frame(seconds = gait_time(tr), height = gait_point(tr, "LHEE")[,"z"])
+tab <- purrr::map_dfr(c(6,8,10,12,15,20,25,30), function(rate) {
+  t <- seq(0, 1.8, by = 1/rate)
+  z <- stats::approx(dat$seconds, dat$height, xout = t)$y
+  data.frame(FPS = rate, Frames = length(t), Peak = max(z), MaxJump = max(abs(diff(z))))
+})
+stopifnot(requireNamespace("gifski"), requireNamespace("patchwork"))
+gait_animate(tr, "motion.gif", from = 0, to = 1.8, fps = 12, speed = 1, width = 720, height = 450)
+print(tab, row.names = FALSE)
+```
+
+| FPS | Frames | Peak | MaxJump |
+| --- | ---: | ---: | ---: |
+| 6 | 11 | 154.51 | 94.247 |
+| 8 | 15 | 155.73 | 79.108 |
+| 10 | 19 | 146.86 | 59.471 |
+| 12 | 22 | 155.73 | 54.929 |
+| 15 | 28 | 154.51 | 46.32 |
+| 20 | 37 | 155.73 | 35.995 |
+| 25 | 46 | 154.13 | 28.571 |
+| 30 | 55 | 154.51 | 24.087 |
+
+![The largest displacement between displayed frames. The rows correspond to the preceding comparison table.](images/6.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/6/example.R) includes the data preparation and plotting commands. See also [Choosing a frame rate for a movement animation · gaitR](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-animate.html).
+
+## Exercise {#sec-ch-06-selecting-frames-for-the-movement-sequence-exercise}
+
+**Would a second recording at 40 frames per second give the same maximum?**
+
+Start the second recording 0.0125 s later. The highest point now lies halfway between two recorded positions. Evaluation of the specified function at 0.3625 and 0.3875 s yields a height of approximately 77.1 mm at both positions. The difference from 80 mm results from the timing of the frames. Increasing the display rate of the existing sequence cannot recover the unobserved maximum.
+
+## For reviewers {#sec-ch-06-selecting-frames-for-the-movement-sequence-review}
+
+Compare the values used to construct the figure with the original time series. Were frames omitted, repeated or interpolated during export? The acquisition rate, the display rate and the duration of the recording should be stated separately. Identify the point and coordinate used to quantify the movement.
+
+## Final comparison {#sec-ch-06-selecting-frames-for-the-movement-sequence-final}
+
+Prepare a sequence of initial contacts for each side. Compare the number of matched events at two prespecified tolerances. Retain the original and normalised times for each complete cycle. For one marker, compare the maximum in the recording with the maximum in the displayed sequence.

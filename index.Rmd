@@ -1,0 +1,46 @@
+---
+title: "Gait Analysis in R"
+subtitle: "Movement, Timing and Repeatability"
+author: "R. Heller"
+date: "2026-12-21"
+site: bookdown::bookdown_site
+documentclass: book
+classoption: [oneside, openany]
+github-repo: "CTTIR/gait-analysis-in-r"
+url: https://cttir.github.io/gait-analysis-in-r/
+description: "Movement, Timing and Repeatability. Six worked examples with data, code and independent checks."
+cover-image: "images/cover.png"
+---
+
+# Welcome! {#sec-index .unnumbered}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+<a href="https://cttir.github.io/gait-analysis-in-r/"><img src="images/cover.png" width="250" align="right" alt="Gait Analysis in R cover" class="cover" /></a> Welcome to **Gait Analysis in R**.
+
+Two recordings of the same step differed by 40 ms. Whether this difference is attributable to the movement, the clocks or the definition of initial contact cannot be established from the two event times alone.
+
+The first part examines synchronisation, the attribution of events to either side and the duration of a complete stride. The second part considers the interpretation of normalised trajectories, agreement between two measurements and the effect of selecting frames for display. The original times are retained throughout.
+
+## How to use this book {#sec-reading .unnumbered}
+
+Each chapter begins with a calculation that can be repeated in a new R session. A second example examines the corresponding result in a larger dataset or with a different measurement procedure. Its table, figure and script refer to the same observations. The exercise at the end of the chapter can be answered independently of the packages.
+
+The [laboratory guide](#sec-laboratory) lists the software and data sources. The [tutorial index](#sec-resources) links to the 38 related examples in the CTTIR collection.
+
+## Chapters {#sec-overview .unnumbered}
+
+1. [Time in the camera and on the reference clock](#sec-ch-01-time-in-the-camera-and-on-the-reference-clock)
+2. [Matching initial contacts](#sec-ch-02-matching-initial-contacts)
+3. [Step and stride duration](#sec-ch-03-step-and-stride-duration)
+4. [Time normalisation and angular displacement](#sec-ch-04-time-normalisation-and-angular-displacement)
+5. [Agreement of two measurements](#sec-ch-05-agreement-of-two-measurements)
+6. [Selecting frames for the movement sequence](#sec-ch-06-selecting-frames-for-the-movement-sequence)
+
+## Open source repository {#sec-repository .unnumbered}
+
+This book was written in R Markdown and rendered with [bookdown](https://bookdown.org/). The [book sources](https://github.com/CTTIR/gait-analysis-in-r) include the scripts and tables. See also the [methods reference](https://cttir.github.io/methods-in-r/) and the other [CTTIR books](https://cttir.github.io/website/books/).

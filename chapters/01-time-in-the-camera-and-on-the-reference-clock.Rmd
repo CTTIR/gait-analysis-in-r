@@ -1,0 +1,119 @@
+# Time in the camera and on the reference clock {#sec-ch-01-time-in-the-camera-and-on-the-reference-clock}
+
+<!-- page-provenance:start -->
+::: {.page-provenance}
+*R. Heller · Date: 2026-12-21 · Last changed: 2026-12-21*
+:::
+<!-- page-provenance:end -->
+
+Initial contact was recorded at 1.20 s in the video and at 1.24 s on a second device. The difference of 40 ms corresponded to two intervals at a recording frequency of 50 frames per second. The observations alone did not establish which device provided the more accurate time. We therefore examined independently recorded synchronisation pulses at the beginning and the end of the sequence.
+
+The difference between clocks amounted to 40 ms after one second and 60 ms after 21 seconds. Subtraction of the first difference from all observations would leave a discrepancy of 20 ms at the end of the recording. A linear transformation estimated from the two pulses accounted for both the offset and the difference in clock rates.
+
+The intermediate pulses in the example were withheld from estimation. An assessment of synchronisation based on the two fitted pulses would necessarily yield residuals of zero. With longer recordings, plot the deviations at intermediate pulses against elapsed time before calculating the duration of a gait cycle.
+
+## Calculation in R {#sec-ch-01-time-in-the-camera-and-on-the-reference-clock-calculation}
+
+```r
+camera <- c(1,6,11,16,21)
+device <- c(1.040,6.047,11.049,16.055,21.060)
+slope <- diff(device[c(1,5)]) / diff(camera[c(1,5)])
+corrected <- device[1] + slope*(camera-camera[1])
+out <- data.frame(Seconds=camera, OffsetMS=1000*(device-camera),
+  ResidualMS=round(1000*(device-corrected),5))
+stopifnot(max(abs(out$ResidualMS))==2,abs(slope-1.001)<1e-10)
+print(out)
+```
+
+| Seconds | OffsetMS | ResidualMS |
+| ---: | ---: | ---: |
+| 1 | 40 | 0 |
+| 6 | 47 | 2 |
+| 11 | 49 | -1 |
+| 16 | 55 | 0 |
+| 21 | 60 | 0 |
+
+```{=html}
+<div class="measurement" data-lab="1" data-section="D1"></div>
+```
+
+## Synchronising a trajectory {#sec-ch-01-time-in-the-camera-and-on-the-reference-clock-comparison}
+
+The example in gaitR uses two time references and extracts the spatial coordinates of the resulting trajectory. Each of the three coordinate planes contains 5,994 entries. Their distributions differ because the directions represent different components of the movement. An identical number of entries does not establish synchronisation. Compare the time assigned to a particular marker position on each clock.
+
+```{=html}
+<p class="lab-links"><a href="labs/1/calculation.R" download>Calculation in R</a> · <a href="labs/1/example.R" download>Complete R script</a> · <a href="labs/1/observations.csv" download>Data</a> · <a href="labs/1/comparison.csv" download>Results</a> · <a href="labs/1/comparison.png" download>Figure</a></p>
+```
+
+```r
+library(gaitR)
+set.seed(2026)
+x <- gait_simulate(n_strides = 3)
+result <- gait_synchronise(x, time = c(1, 2), reference_time = c(1.2, 2.2))
+
+# Keep a numeric extract of the result for the comparison.
+field <- result$points
+dims <- dim(field)
+last <- dims[length(dims)]
+z <- matrix(as.numeric(field), ncol = last)
+pick <- unique(round(seq(1, last, length.out = min(12, last))))
+z <- z[, pick, drop = FALSE]
+z[!is.finite(z)] <- NA_real_
+good <- colSums(!is.na(z)) > 0
+z <- z[, good, drop = FALSE]
+pick <- pick[good]
+dat <- data.frame(Index = rep(seq_len(nrow(z)), length(pick)),
+                  Plane = rep(pick, each = nrow(z)), Value = as.vector(z))
+tab <- data.frame(Plane = pick, Count = colSums(!is.na(z)),
+                  Mean = matrixStats::colMeans2(z, na.rm = TRUE),
+                  Median = matrixStats::colMedians(z, na.rm = TRUE),
+                  Peak = matrixStats::colMaxs(z, na.rm = TRUE))
+stopifnot(isTRUE(all.equal(tab$Mean, unname(colMeans(z, na.rm = TRUE)))))
+
+# Explore each position before reducing the data to one number per plane.
+# cap the number of row positions used in the display only
+x_count <- nrow(z)
+show_rows <- unique(round(seq(1, x_count, length.out = min(180L, x_count))))
+tiles <- dat[dat$Index %in% show_rows, ]
+tiles$Position <- match(tiles$Index, show_rows)
+tiles$Band <- match(tiles$Plane, pick)
+summary_map <- ggplot2::ggplot(tiles,
+  ggplot2::aes(x = Band, y = Position, fill = Value)) +
+  ggplot2::geom_raster() + ggplot2::scale_y_reverse() +
+  ggplot2::scale_x_continuous(breaks = seq_along(pick), labels = pick) +
+  ggplot2::scale_fill_viridis_c(na.value = "#CBD3DD") +
+  ggplot2::labs(x = "Selected index", y = "Displayed row") +
+  ggplot2::theme_minimal()
+print(summary_map)
+# Check coverage and centre each plane independently.
+residual <- sweep(z, 2, tab$Median, FUN = "-")
+spread <- matrixStats::colMads(z, na.rm = TRUE, constant = 1)
+print(data.frame(Plane = pick, Missing = x_count - tab$Count,
+                 MedianAbsoluteDeviation = spread))
+stopifnot(max(abs(matrixStats::colMedians(residual, na.rm = TRUE))) <
+          1e-8 * max(1, abs(tab$Peak)))
+if (interactive() && requireNamespace("plotly", quietly = TRUE)) {
+  print(plotly::ggplotly(summary_map))
+}
+print(tab, row.names = FALSE)
+```
+
+| Plane | Count | Mean | Median | Peak |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 5994 | 1078.6 | 539.09 | 4254.5 |
+| 2 | 5994 | 0.0077464 | 0 | 135 |
+| 3 | 5994 | 294.36 | 80 | 992 |
+
+![Synchronising a trajectory. The rows correspond to the preceding comparison table.](images/1.png){width=84%}
+
+The [complete R script](https://github.com/CTTIR/gait-analysis-in-r/blob/main/labs/1/example.R) includes the data preparation and plotting commands. See also [Align an acquisition clock using paired synchronisation anchors · gaitR](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-synchronise.html).
+
+## Exercise {#sec-ch-01-time-in-the-camera-and-on-the-reference-clock-exercise}
+
+**How much of the discrepancy is attributable to clock rate?**
+
+After adjustment for the initial offset, a further 20 ms accumulate over 20 s. The difference in rates is therefore one millisecond per second. During a stride of one second this contributes one millisecond to its measured duration. Applying an identical offset to both endpoints of that stride would leave its duration unchanged. Event times and interval lengths require separate checks.
+
+## For reviewers {#sec-ch-01-time-in-the-camera-and-on-the-reference-clock-review}
+
+Were the synchronisation events recorded independently of the events compared in the analysis? Report the clock used as reference, the units and the residual discrepancy in milliseconds. If a sequence contains missing frames, check the original time stamps before converting frame numbers to time.

@@ -1,0 +1,12 @@
+/.Rhistory
+/.RData
+/.Rproj.user/
+/_bookdown_files/
+/gait-analysis-in-r.Rmd
+/gait-analysis-in-r.knit.md
+/gait-analysis-in-r.html
+*.log
+*.aux
+*.tex.tmp
+__pycache__/
+.Rproj.user

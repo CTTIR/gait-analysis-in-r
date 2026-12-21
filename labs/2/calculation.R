@@ -1,0 +1,8 @@
+ref <- 1000*(1:5)
+camera <- ref+c(-10,30,-40,70,90)
+tol <- c(15,30,50,70,100)
+matches <- vapply(tol,function(t) sum(abs(camera-ref)<=t),integer(1))
+out <- data.frame(ToleranceMS=tol, Paired=matches, Missed=5-matches)
+stopifnot(all(matches==1:5))
+print(out)
+write.csv(out,"D2.csv",row.names=FALSE)
