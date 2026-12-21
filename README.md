@@ -6,7 +6,7 @@
 
 *Movement, Timing and Repeatability*
 
-[Read online](https://cttir.github.io/gait-analysis-in-r/) · [PDF](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.pdf) · [EPUB](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.epub) · [All CTTIR books](https://cttir.github.io/website/books/)
+[Read online](https://cttir.github.io/gait-analysis-in-r/) · [PDF](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.pdf) · [EPUB](https://cttir.github.io/gait-analysis-in-r/gait-analysis-in-r.epub) · [All CTTIR books](https://cttir.github.io/website/books/) · [Public data in R](public-data/)
 
 Two recordings of the same step differed by 40 ms. Whether this difference is attributable to the movement, the clocks or the definition of initial contact cannot be established from the two event times alone.
 

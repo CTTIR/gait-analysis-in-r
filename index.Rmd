@@ -42,3 +42,7 @@ The [laboratory guide](#sec-laboratory) lists the software and data sources. The
 ## Open source repository {#sec-repository .unnumbered}
 
 This book was written in R Markdown and rendered with [bookdown](https://bookdown.org/). The [book sources](https://github.com/CTTIR/gait-analysis-in-r) include the scripts and tables. See also the [methods reference](https://cttir.github.io/methods-in-r/) and the other [CTTIR books](https://cttir.github.io/website/books/).
+
+## Public data in R {#sec-public .unnumbered}
+
+The gait data in R contain 20 instants in the gait cycle, 39 columns and two angles. The measurements in columns 19 and 26 agree at every instant for both joints. What changes if we give that curve one vote rather than two? [Repeat the calculation with the public data and compare the results](https://github.com/CTTIR/gait-analysis-in-r/tree/main/public-data).
