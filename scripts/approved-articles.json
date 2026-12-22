@@ -1,0 +1,19 @@
+{
+  "site": "https://cttir.github.io/gait-analysis-in-r/",
+  "imprint": "sec-00-impressum.html",
+  "links": [
+    "https://cttir.github.io/gait-analysis-in-r/sec-00-impressum.html",
+    "https://cttir.github.io/website/impressum/",
+    "https://cttir.github.io/website/datenschutz/",
+    "https://cttir.github.io/gait-analysis-in-r/sec-00-impressum.html#vg-wort"
+  ],
+  "articles": {},
+  "readings": [
+    "sec-ch-01-time-in-the-camera-and-on-the-reference-clock.html",
+    "sec-ch-02-matching-initial-contacts.html",
+    "sec-ch-03-step-and-stride-duration.html",
+    "sec-ch-04-time-normalisation-and-angular-displacement.html",
+    "sec-ch-05-agreement-of-two-measurements.html",
+    "sec-ch-06-selecting-frames-for-the-movement-sequence.html"
+  ]
+}
