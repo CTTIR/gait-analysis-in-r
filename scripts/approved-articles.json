@@ -7,7 +7,38 @@
     "https://cttir.github.io/website/datenschutz/",
     "https://cttir.github.io/gait-analysis-in-r/sec-00-impressum.html#vg-wort"
   ],
-  "articles": {},
+  "articles": {
+    "sec-ch-01-time-in-the-camera-and-on-the-reference-clock.html": {
+      "characters": 2194,
+      "sha256": "244201841bc463851ae3348411e59e845c82e0b361cd6ffba1eb6441c3ee940a",
+      "image_sha256": "1d10384cbed64afd93bf66486d110e7e57700c6331a89a42872da59c54fca77e"
+    },
+    "sec-ch-02-matching-initial-contacts.html": {
+      "characters": 2012,
+      "sha256": "f51e47d38e649af5c47d678cb29fdcfb09b775dc160b6b0309f072d0d337a60f",
+      "image_sha256": "eab6eaa518479f39c542796fdf0b6855bae025282a986918a760c1c0514138a5"
+    },
+    "sec-ch-03-step-and-stride-duration.html": {
+      "characters": 2017,
+      "sha256": "3da1f32225bbd3be1d9db963fbc3319894a6d67e1c10ffbf9a752f969e4d522b",
+      "image_sha256": "31bec5b2025cacede9d1b773e2aab115a6d2e9c63accffa1b7d0c643e0778673"
+    },
+    "sec-ch-04-time-normalisation-and-angular-displacement.html": {
+      "characters": 2184,
+      "sha256": "eb4a485699683bc6e3173323e0c73a8cb01dff778a5613b0e10f0b09e6e1bb36",
+      "image_sha256": "33fe3cc926e336099fa9187bb926c11e80c95d79b1f2dd1fd91a77ea1954a3d1"
+    },
+    "sec-ch-05-agreement-of-two-measurements.html": {
+      "characters": 2194,
+      "sha256": "1b0ac57a7c6b4255188acac898941392dc9f57b9af94374be8b38d1850cec114",
+      "image_sha256": "b3d00ea86cc99b19cabd8cd07baeec25b19adff2752c029a98e70c3a333c8d8a"
+    },
+    "sec-ch-06-selecting-frames-for-the-movement-sequence.html": {
+      "characters": 2446,
+      "sha256": "6237e6908ba24fe5fbbff327b2e5f5c8eeb2192d3bf11b30368979543463c052",
+      "image_sha256": "84503a6376384c63f29af655e1298b9a1e826e2db8d4b25bf588fba8a8647bc6"
+    }
+  },
   "readings": [
     "sec-ch-01-time-in-the-camera-and-on-the-reference-clock.html",
     "sec-ch-02-matching-initial-contacts.html",
